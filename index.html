@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Control de Instalación</title>
+<meta name="theme-color" content="#1d4ed8" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Control Obras" />
+<style>
+  :root{
+    --azul:#1d4ed8;
+    --azul-osc:#1e3a8a;
+    --gris-100:#f4f5f7;
+    --gris-200:#e5e7eb;
+    --gris-400:#9ca3af;
+    --gris-600:#4b5563;
+    --gris-800:#1f2937;
+    --rojo:#dc2626;
+    --amarillo:#d97706;
+    --naranja:#ea580c;
+    --indigo:#4f46e5;
+    --verde:#16a34a;
+    --radio:12px;
+    --sombra:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--gris-100);
+    color:var(--gris-800);
+    -webkit-tap-highlight-color:transparent;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  h1,h2,h3,p{margin:0;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+  #topbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--azul);color:#fff;
+    padding:14px 16px calc(14px + env(safe-area-inset-top)) 16px;
+    padding-top:calc(14px + env(safe-area-inset-top));
+    display:flex;align-items:center;gap:10px;
+    box-shadow:var(--sombra);
+  }
+  #topbar .back{
+    background:rgba(255,255,255,.15);border:none;color:#fff;
+    width:36px;height:36px;border-radius:10px;font-size:18px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  #topbar .titulo{flex:1;min-width:0;}
+  #topbar .titulo h1{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #topbar .titulo .sub{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #topbar .icon-btn{
+    background:rgba(255,255,255,.15);border:none;color:#fff;
+    width:36px;height:36px;border-radius:10px;font-size:16px;flex-shrink:0;
+  }
+  #app{max-width:720px;margin:0 auto;padding:16px;padding-bottom:60px;}
+  .card{
+    background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);
+    padding:16px;margin-bottom:14px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600;
+    cursor:pointer;min-height:46px;
+  }
+  .btn-block{display:flex;width:100%;}
+  .btn-primary{background:var(--azul);color:#fff;}
+  .btn-primary:active{background:var(--azul-osc);}
+  .btn-secondary{background:var(--gris-200);color:var(--gris-800);}
+  .btn-danger{background:#fee2e2;color:var(--rojo);}
+  .btn-outline{background:#fff;color:var(--azul);border:1.5px solid var(--azul);}
+  .btn-sm{padding:8px 12px;font-size:13px;min-height:36px;}
+  .btn[disabled]{opacity:.55;pointer-events:none;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+  .btn-row .btn{flex:1 1 150px;}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;border:1.5px solid var(--gris-200);border-radius:10px;
+    padding:11px 12px;font-size:15px;background:#fff;color:var(--gris-800);
+    font-family:inherit;
+  }
+  textarea{resize:vertical;min-height:70px;}
+  label.field{display:block;margin-bottom:14px;}
+  label.field span{display:block;font-size:13px;font-weight:600;color:var(--gris-600);margin-bottom:6px;}
+  .empty{
+    text-align:center;color:var(--gris-400);padding:36px 16px;font-size:14px;
+  }
+  .obra-item{
+    display:flex;align-items:center;gap:12px;padding:14px;background:#fff;
+    border-radius:var(--radio);box-shadow:var(--sombra);margin-bottom:10px;cursor:pointer;
+  }
+  .obra-item .avatar{
+    width:44px;height:44px;border-radius:10px;background:var(--azul);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;
+  }
+  .obra-item .info{flex:1;min-width:0;}
+  .obra-item .info h3{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .obra-item .info p{font-size:12.5px;color:var(--gris-600);margin-top:2px;}
+  .obra-item .pct{font-size:13px;font-weight:700;color:var(--azul);flex-shrink:0;}
+  .progress-wrap{background:var(--gris-200);border-radius:20px;height:10px;overflow:hidden;margin-top:8px;}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--azul),var(--verde));border-radius:20px;transition:width .3s;}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+  .stat{background:var(--gris-100);border-radius:10px;padding:10px 6px;text-align:center;}
+  .stat .n{font-size:18px;font-weight:800;}
+  .stat .l{font-size:10.5px;color:var(--gris-600);margin-top:2px;line-height:1.2;}
+  .stat.instalada .n{color:var(--amarillo);}
+  .stat.sellada .n{color:var(--naranja);}
+  .stat.acristalada .n{color:var(--indigo);}
+  .stat.terminada .n{color:var(--verde);}
+  .pctbig{font-size:40px;font-weight:800;color:var(--azul);line-height:1;}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;background:#fff;border-radius:10px;padding:4px;box-shadow:var(--sombra);}
+  .tabs button{flex:1;border:none;background:transparent;padding:9px 4px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--gris-600);}
+  .tabs button.active{background:var(--azul);color:#fff;}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;}
+  .vchip{
+    background:#fff;border-radius:10px;box-shadow:var(--sombra);padding:10px 6px;
+    text-align:center;cursor:pointer;border-top:5px solid var(--gris-400);position:relative;
+  }
+  .vchip.st-instalada{border-top-color:var(--amarillo);}
+  .vchip.st-sellada{border-top-color:var(--naranja);}
+  .vchip.st-acristalada{border-top-color:var(--indigo);}
+  .vchip.st-terminada{border-top-color:var(--verde);background:#f0fdf4;}
+  .vchip .num{font-weight:800;font-size:15px;}
+  .vchip .et{font-size:9.5px;color:var(--gris-600);margin-top:2px;}
+  .vchip .badges{position:absolute;top:4px;right:4px;display:flex;gap:2px;}
+  .vchip .badges span{font-size:9px;}
+  .etapa-row{
+    display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;
+    background:var(--gris-100);margin-bottom:10px;
+  }
+  .etapa-row .chk{
+    width:28px;height:28px;border-radius:8px;border:2px solid var(--gris-400);
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;font-size:16px;
+  }
+  .etapa-row.checked .chk{background:var(--verde);border-color:var(--verde);color:#fff;}
+  .etapa-row .txt{flex:1;}
+  .etapa-row .txt b{font-size:15px;}
+  .etapa-row .txt small{display:block;color:var(--gris-600);font-size:12px;}
+  .feed-item{border-bottom:1px solid var(--gris-200);padding:12px 0;}
+  .feed-item:last-child{border-bottom:none;}
+  .feed-item .meta{font-size:12px;color:var(--gris-600);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;}
+  .feed-item .meta .who{font-weight:700;color:var(--gris-800);}
+  .feed-item .txt{font-size:14.5px;white-space:pre-wrap;}
+  .foto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+  .foto-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--gris-200);}
+  .foto-item{position:relative;}
+  .foto-item .del{
+    position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;
+    width:22px;height:22px;border-radius:6px;font-size:12px;
+  }
+  .nota-item{background:var(--gris-100);border-radius:10px;padding:10px 12px;margin-bottom:8px;position:relative;}
+  .nota-item .del{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--gris-400);font-size:12px;}
+  #reader{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:260px;}
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:#111827;color:#fff;padding:11px 18px;border-radius:24px;font-size:13.5px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s, bottom .25s;
+    max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;bottom:34px;}
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;
+    justify-content:center;z-index:200;
+  }
+  .modal-box{
+    background:#fff;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:480px;
+    max-height:85vh;overflow-y:auto;
+  }
+  @media (min-width:560px){
+    .modal-bg{align-items:center;}
+    .modal-box{border-radius:16px;}
+  }
+  .modal-box h3{font-size:17px;margin-bottom:14px;}
+  .setup-banner{
+    background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:16px;margin-bottom:14px;font-size:13.5px;line-height:1.5;
+  }
+  .setup-banner code{background:#fff;padding:2px 5px;border-radius:5px;font-size:12px;}
+  .spin{
+    width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;
+    border-radius:50%;display:inline-block;animation:spin .7s linear infinite;
+  }
+  .spin-dark{border-color:rgba(0,0,0,.15);border-top-color:var(--azul);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .section-title{font-size:13px;font-weight:700;color:var(--gris-600);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px 2px;}
+  .section-title:first-child{margin-top:0;}
+  .muted{color:var(--gris-600);font-size:13px;}
+  .link-btn{background:none;border:none;color:var(--azul);font-weight:600;font-size:13.5px;padding:6px 0;}
+  .center{text-align:center;}
+  hr.sep{border:none;border-top:1px solid var(--gris-200);margin:16px 0;}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <button class="back" id="btnBack" style="display:none;">←</button>
+  <div class="titulo">
+    <h1 id="tbTitulo">Control de Instalación</h1>
+    <div class="sub" id="tbSub"></div>
+  </div>
+  <button class="icon-btn" id="btnPerfil" title="Mi nombre">👤</button>
+</div>
+
+<main id="app">
+  <div class="center" style="padding:60px 0;">
+    <div class="spin spin-dark" style="width:28px;height:28px;"></div>
+    <p class="muted" style="margin-top:10px;">Cargando…</p>
+  </div>
+</main>
+
+<div id="toast"></div>
+<div id="modalRoot"></div>
+
+<!-- Firebase (compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<!-- Generación de QR -->
+<script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+<!-- Generación de PDF -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<!-- Lectura de QR con cámara -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+"use strict";
+
+/* ============================================================
+   CONFIGURACIÓN DE FIREBASE
+   Sustituye estos valores por los de tu propio proyecto Firebase
+   (gratuito). Instrucciones completas en README.md
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "TU_APP_ID"
+};
+
+const CONFIG_OK = !Object.values(firebaseConfig).some(v => String(v).startsWith("TU_"));
+
+/* ============================================================
+   CONFIGURACIÓN DE CLOUDINARY (para las fotos)
+   Alternativa gratuita sin tarjeta a Firebase Storage.
+   Sustituye estos dos valores por los de tu propia cuenta Cloudinary
+   (gratis, sin tarjeta). Instrucciones completas en README.md
+   ============================================================ */
+const CLOUDINARY_CONFIG = {
+  cloudName: "TU_CLOUD_NAME",
+  uploadPreset: "TU_UPLOAD_PRESET"
+};
+const CLOUDINARY_OK = !CLOUDINARY_CONFIG.cloudName.startsWith("TU_") && !CLOUDINARY_CONFIG.uploadPreset.startsWith("TU_");
+
+/* ============================================================
+   CÓDIGO DE ACCESO PARA OFICINA / ADMINISTRADOR
+   Cualquiera que lo introduzca entra como "oficina" y puede ver todo
+   y generar los PDF. Cámbialo por uno propio antes de dar la app a
+   tu equipo (no es una seguridad perfecta, pero evita que cualquier
+   instalador entre sin más como administrador). Instrucciones en README.md
+   ============================================================ */
+const ADMIN_PIN = "1234";
+
+/* ============================================================
+   CONSTANTES DE DOMINIO
+   ============================================================ */
+const ETAPAS = ["instalada", "sellada", "acristalada", "terminada"];
+const ETAPA_LABEL = { instalada: "Instalada", sellada: "Sellada", acristalada: "Acristalada", terminada: "Terminada" };
+const ETAPA_ICONO = { instalada: "🪟", sellada: "🧴", acristalada: "🔷", terminada: "✅" };
+
+function estadoVacio(){ return { instalada:false, sellada:false, acristalada:false, terminada:false }; }
+
+// Devuelve la etapa más avanzada alcanzada (para colorear), o null si ninguna
+function ultimaEtapa(estado){
+  let last = null;
+  for(const e of ETAPAS){ if(estado && estado[e]) last = e; }
+  return last;
+}
+function pasosCompletados(estado){
+  if(!estado) return 0;
+  return ETAPAS.reduce((n,e)=> n + (estado[e] ? 1 : 0), 0);
+}
+
+/* ============================================================
+   ESTADO GLOBAL
+   ============================================================ */
+let app, db, auth;
+let currentUid = null;
+let unsubscribers = []; // listeners activos de la pantalla actual, se limpian al cambiar de ruta
+let qrHidden = null; // contenedor oculto para generar QR
+
+function nombreInstalador(){ return localStorage.getItem("ci_nombre") || ""; }
+function setNombreInstalador(n){ localStorage.setItem("ci_nombre", n); }
+
+// Rol de este dispositivo: "admin" (oficina) o "instalador". Se guarda por dispositivo.
+function rolActual(){ return localStorage.getItem("ci_rol") || null; }
+function esAdmin(){ return rolActual() === "admin"; }
+function fijarRol(r){ localStorage.setItem("ci_rol", r); }
+function cambiarRol(){ localStorage.removeItem("ci_rol"); location.hash = "#/"; route(); }
+
+/* ============================================================
+   UTILIDADES UI
+   ============================================================ */
+const $app = () => document.getElementById("app");
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove("show"), 2600);
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function fechaCorta(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  if(isNaN(d)) return "";
+  return d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"2-digit"}) + " " +
+         d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+}
+
+function slug(s){
+  return String(s||"obra").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"") || "obra";
+}
+
+function closeModal(){
+  document.getElementById("modalRoot").innerHTML = "";
+}
+
+function openModal(html){
+  document.getElementById("modalRoot").innerHTML =
+    `<div class="modal-bg" id="modalBg"><div class="modal-box">${html}</div></div>`;
+  document.getElementById("modalBg").addEventListener("click", (e)=>{
+    if(e.target.id === "modalBg") closeModal();
+  });
+}
+
+// Pide el nombre del instalador si aún no se ha guardado. Devuelve una Promise<string>.
+function requerirNombre(){
+  return new Promise((resolve)=>{
+    const actual = nombreInstalador();
+    if(actual){ resolve(actual); return; }
+    openModal(`
+      <h3>¿Cómo te llamas?</h3>
+      <p class="muted" style="margin-bottom:14px;">Aparecerá en tus notas y fotos para que la oficina sepa quién las hizo.</p>
+      <label class="field"><span>Tu nombre</span><input type="text" id="inpNombreInstalador" placeholder="Ej: Juan" /></label>
+      <button class="btn btn-primary btn-block" id="btnGuardarNombre">Guardar y continuar</button>
+    `);
+    document.getElementById("inpNombreInstalador").focus();
+    const guardar = ()=>{
+      const v = document.getElementById("inpNombreInstalador").value.trim();
+      if(!v){ toast("Escribe tu nombre"); return; }
+      setNombreInstalador(v);
+      closeModal();
+      resolve(v);
+    };
+    document.getElementById("btnGuardarNombre").addEventListener("click", guardar);
+    document.getElementById("inpNombreInstalador").addEventListener("keydown", (e)=>{ if(e.key==="Enter") guardar(); });
+  });
+}
+
+function confirmar(msg){ return window.confirm(msg); }
+
+function setTopbar(titulo, sub, mostrarBack){
+  document.getElementById("tbTitulo").textContent = titulo;
+  document.getElementById("tbSub").textContent = sub || "";
+  document.getElementById("btnBack").style.display = mostrarBack ? "flex" : "none";
+}
+
+function limpiarListeners(){
+  unsubscribers.forEach(u=>{ try{ u(); }catch(e){} });
+  unsubscribers = [];
+}
+
+/* ============================================================
+   ENRUTADO (hash-based)
+   #/                              -> lista de obras
+   #/nueva                         -> nueva obra
+   #/obra/{obraId}                 -> detalle de obra (tab ventanas)
+   #/obra/{obraId}/fotos           -> detalle de obra (tab fotos y notas)
+   #/ventana/{obraId}/{ventanaId}  -> detalle de ventana
+   #/scan                          -> escáner de QR
+   ============================================================ */
+function navegar(hash){ location.hash = hash; }
+
+function route(){
+  limpiarListeners();
+  closeModal();
+  const hash = location.hash.replace(/^#\/?/, "");
+  const parts = hash.split("/").filter(Boolean);
+
+  if(!rolActual()){ renderElegirRol(); return; }
+  if(!CONFIG_OK){ renderSetupNecesario(); return; }
+
+  if(parts[0] === "nueva"){ if(!esAdmin()){ navegar("#/"); return; } setTopbar("Nueva obra","",true); renderNuevaObra(); }
+  else if(parts[0] === "obra" && parts[1]){ renderObraDetalle(parts[1], parts[2] === "fotos" ? "fotos" : "ventanas"); }
+  else if(parts[0] === "ventana" && parts[1] && parts[2]){ renderVentana(parts[1], parts[2]); }
+  else if(parts[0] === "scan"){ setTopbar("Escanear QR","",true); renderScanner(); }
+  else { setTopbar("Control de Instalación","",false); renderListaObras(); }
+}
+
+document.getElementById("btnBack").addEventListener("click", ()=>{
+  history.length > 1 ? history.back() : navegar("#/");
+});
+document.getElementById("btnPerfil").addEventListener("click", ()=>{
+  openModal(`
+    <h3>Tu perfil</h3>
+    <p class="muted" style="margin-bottom:14px;">Rol de este dispositivo: <b>${esAdmin() ? "🧑‍💼 Oficina / administrador" : "👷 Instalador"}</b></p>
+    <label class="field"><span>Nombre</span><input type="text" id="inpPerfil" value="${esc(nombreInstalador())}" /></label>
+    <button class="btn btn-primary btn-block" id="btnGuardarPerfil">Guardar nombre</button>
+    <button class="btn btn-secondary btn-block" id="btnCambiarRol" style="margin-top:10px;">Cambiar de rol</button>
+  `);
+  document.getElementById("btnGuardarPerfil").addEventListener("click", ()=>{
+    const v = document.getElementById("inpPerfil").value.trim();
+    if(!v){ toast("Escribe un nombre"); return; }
+    setNombreInstalador(v);
+    toast("Nombre guardado");
+    closeModal();
+  });
+  document.getElementById("btnCambiarRol").addEventListener("click", ()=>{
+    closeModal();
+    cambiarRol();
+  });
+});
+
+/* ============================================================
+   PANTALLA: ELEGIR ROL (instalador / administrador)
+   ============================================================ */
+function renderElegirRol(){
+  setTopbar("Bienvenido","",false);
+  $app().innerHTML = `
+    <div class="card center" style="padding:34px 22px;">
+      <div style="font-size:38px;margin-bottom:8px;">👋</div>
+      <h2 style="font-size:19px;margin-bottom:6px;">¿Quién eres?</h2>
+      <p class="muted" style="margin-bottom:24px;">Elige tu perfil para este dispositivo. Podrás cambiarlo luego desde el icono ${'\u{1F464}'} de arriba.</p>
+      <button class="btn btn-primary btn-block" id="btnRolInstalador" style="margin-bottom:12px;">👷 Soy instalador</button>
+      <button class="btn btn-outline btn-block" id="btnRolAdmin">🧑‍💼 Soy oficina / administrador</button>
+    </div>
+  `;
+  document.getElementById("btnRolInstalador").addEventListener("click", ()=>{
+    fijarRol("instalador");
+    route();
+  });
+  document.getElementById("btnRolAdmin").addEventListener("click", pedirPinAdmin);
+}
+
+function pedirPinAdmin(){
+  openModal(`
+    <h3>Acceso de oficina / administrador</h3>
+    <p class="muted" style="margin-bottom:14px;">Introduce el código de administrador de tu empresa.</p>
+    <label class="field"><span>Código</span><input type="password" inputmode="numeric" id="inpPin" placeholder="••••" /></label>
+    <button class="btn btn-primary btn-block" id="btnPinOk">Entrar</button>
+  `);
+  document.getElementById("inpPin").focus();
+  const intentar = ()=>{
+    const v = document.getElementById("inpPin").value.trim();
+    if(v && v === ADMIN_PIN){
+      closeModal();
+      fijarRol("admin");
+      route();
+    } else {
+      toast("Código incorrecto");
+    }
+  };
+  document.getElementById("btnPinOk").addEventListener("click", intentar);
+  document.getElementById("inpPin").addEventListener("keydown", (e)=>{ if(e.key==="Enter") intentar(); });
+}
+
+/* ============================================================
+   PANTALLA: CONFIGURACIÓN NECESARIA (falta Firebase)
+   ============================================================ */
+function renderSetupNecesario(){
+  setTopbar("Configuración necesaria","",false);
+  $app().innerHTML = `
+    <div class="setup-banner">
+      <b>⚠️ Falta configurar Firebase</b><br/><br/>
+      Esta app necesita una base de datos gratuita (Firebase) para que todos los dispositivos
+      vean el mismo avance en tiempo real. Aún no se ha configurado.<br/><br/>
+      Abre el archivo <code>index.html</code>, busca <code>firebaseConfig</code> cerca del principio
+      del <code>&lt;script&gt;</code>, y sustituye los valores <code>TU_...</code> por los de tu
+      proyecto Firebase.<br/><br/>
+      Sigue la guía paso a paso del archivo <code>README.md</code> que acompaña a esta app
+      (tarda unos 10 minutos y es gratis, sin necesidad de tarjeta).<br/><br/>
+      Para las fotos hay un segundo paso opcional (Cloudinary, también gratis y sin tarjeta) —
+      sin él, la app funciona igual pero no se podrán subir fotos hasta configurarlo.
+    </div>
+  `;
+}
+
+/* ============================================================
+   PANTALLA: LISTA DE OBRAS
+   ============================================================ */
+function renderListaObras(){
+  const admin = esAdmin();
+  $app().innerHTML = `
+    ${admin ? `<button class="btn btn-primary btn-block" id="btnNuevaObra">➕ Nueva obra</button>` : ""}
+    <button class="btn btn-outline btn-block" id="btnScanGlobal" style="${admin?"margin-top:10px;":""}">📷 Escanear QR de una ventana</button>
+    <div class="section-title" style="margin-top:22px;">${admin ? "Tus obras" : "Obras"}</div>
+    <div id="listaObras"><div class="empty">Cargando obras…</div></div>
+  `;
+  if(admin) document.getElementById("btnNuevaObra").addEventListener("click", ()=> navegar("#/nueva"));
+  document.getElementById("btnScanGlobal").addEventListener("click", ()=> navegar("#/scan"));
+
+  const unsub = db.collection("obras").orderBy("creadoEn","desc").onSnapshot(async (snap)=>{
+    if(snap.empty){
+      document.getElementById("listaObras").innerHTML = admin
+        ? `<div class="empty">Aún no has creado ninguna obra.<br/>Pulsa "Nueva obra" para empezar.</div>`
+        : `<div class="empty">Todavía no hay obras creadas por la oficina.</div>`;
+      return;
+    }
+    const obras = snap.docs.map(d=>({id:d.id, ...d.data()}));
+
+    if(!admin){
+      // El instalador solo necesita ubicar la obra para llegar a sus ventanas, sin datos de gestión.
+      document.getElementById("listaObras").innerHTML = obras.map(obra=>`
+        <div class="obra-item" data-id="${obra.id}">
+          <div class="avatar">${esc((obra.nombre||"?").slice(0,2).toUpperCase())}</div>
+          <div class="info">
+            <h3>${esc(obra.nombre||"Sin nombre")}</h3>
+            <p>${esc(obra.direccion||"")}</p>
+          </div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".obra-item").forEach(el=>{
+        el.addEventListener("click", ()=> navegar(`#/obra/${el.dataset.id}`));
+      });
+      return;
+    }
+
+    // Para cada obra calculamos el progreso a partir de sus ventanas (una lectura puntual, no listener, para no acumular listeners en la lista)
+    const filas = await Promise.all(obras.map(async (obra)=>{
+      const vSnap = await db.collection("obras").doc(obra.id).collection("ventanas").get();
+      const total = vSnap.size;
+      let checks = 0, terminadas = 0;
+      vSnap.forEach(vd=>{
+        const v = vd.data();
+        checks += pasosCompletados(v.estado);
+        if(v.estado && v.estado.terminada) terminadas++;
+      });
+      const pct = total ? Math.round((checks/(total*4))*100) : 0;
+      return {obra, total, terminadas, pct};
+    }));
+    document.getElementById("listaObras").innerHTML = filas.map(({obra,total,terminadas,pct})=>`
+      <div class="obra-item" data-id="${obra.id}">
+        <div class="avatar">${esc((obra.nombre||"?").slice(0,2).toUpperCase())}</div>
+        <div class="info">
+          <h3>${esc(obra.nombre||"Sin nombre")}</h3>
+          <p>${esc(obra.direccion||"")}${obra.direccion ? " · " : ""}${total} ventanas · ${terminadas} terminadas</p>
+        </div>
+        <div class="pct">${pct}%</div>
+      </div>
+    `).join("");
+    document.querySelectorAll(".obra-item").forEach(el=>{
+      el.addEventListener("click", ()=> navegar(`#/obra/${el.dataset.id}`));
+    });
+  }, (err)=>{ toast("Error cargando obras: " + err.message); });
+  unsubscribers.push(unsub);
+}
+
+/* ============================================================
+   PANTALLA: NUEVA OBRA
+   ============================================================ */
+function renderNuevaObra(){
+  $app().innerHTML = `
+    <div class="card">
+      <label class="field"><span>Nombre de la obra *</span><input type="text" id="inpNombre" placeholder="Ej: Edificio Marín, C/ Mayor 12" /></label>
+      <label class="field"><span>Dirección (opcional)</span><input type="text" id="inpDireccion" placeholder="Ej: C/ Mayor 12, Valencia" /></label>
+      <label class="field"><span>Cantidad de ventanas a instalar *</span><input type="number" id="inpCantidad" min="1" max="2000" placeholder="Ej: 24" /></label>
+      <button class="btn btn-primary btn-block" id="btnCrear">Crear obra y generar ventanas</button>
+    </div>
+  `;
+  document.getElementById("btnCrear").addEventListener("click", async ()=>{
+    const nombre = document.getElementById("inpNombre").value.trim();
+    const direccion = document.getElementById("inpDireccion").value.trim();
+    const cantidad = parseInt(document.getElementById("inpCantidad").value, 10);
+    if(!nombre){ toast("Escribe el nombre de la obra"); return; }
+    if(!cantidad || cantidad < 1){ toast("Indica cuántas ventanas hay que instalar"); return; }
+    const btn = document.getElementById("btnCrear");
+    btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Creando…`;
+    try{
+      const obraRef = await db.collection("obras").add({
+        nombre, direccion,
+        numVentanas: cantidad,
+        creadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+        creadoPor: nombreInstalador() || "Oficina"
+      });
+      await crearVentanas(obraRef.id, 1, cantidad);
+      toast("Obra creada");
+      navegar(`#/obra/${obraRef.id}`);
+    }catch(err){
+      toast("Error: " + err.message);
+      btn.disabled = false; btn.textContent = "Crear obra y generar ventanas";
+    }
+  });
+}
+
+function etiquetaVentana(n){ return "V" + String(n).padStart(4,"0"); }
+
+async function crearVentanas(obraId, desde, hasta){
+  const obraRef = db.collection("obras").doc(obraId);
+  let batch = db.batch();
+  let count = 0;
+  for(let n = desde; n <= hasta; n++){
+    const ref = obraRef.collection("ventanas").doc(etiquetaVentana(n));
+    batch.set(ref, {
+      numero: n,
+      etiqueta: etiquetaVentana(n),
+      estado: estadoVacio(),
+      notas: [],
+      fotos: [],
+      actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    count++;
+    if(count % 400 === 0){ await batch.commit(); batch = db.batch(); }
+  }
+  await batch.commit();
+}
+
+/* ============================================================
+   PANTALLA: DETALLE DE OBRA
+   ============================================================ */
+function renderObraDetalle(obraId, tab){
+  const admin = esAdmin();
+  if(!admin) tab = "ventanas"; // el instalador no tiene la pestaña de fotos/notas agregadas ni estadísticas
+
+  setTopbar("Cargando…","",true);
+  $app().innerHTML = `<div class="empty">Cargando obra…</div>`;
+
+  const obraRef = db.collection("obras").doc(obraId);
+  let obraData = null;
+  let ventanas = [];
+
+  function pintar(){
+    if(!obraData){ return; }
+    setTopbar(obraData.nombre || "Obra", obraData.direccion || "", true);
+
+    const total = ventanas.length;
+
+    if(!admin){
+      // Vista mínima para el instalador: solo llegar a las ventanas, sin cifras de gestión ni PDFs.
+      $app().innerHTML = `
+        <div class="card">
+          <h2 style="font-size:17px;">${esc(obraData.nombre||"Obra")}</h2>
+          ${obraData.direccion ? `<p class="muted">${esc(obraData.direccion)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnScan" style="margin-top:14px;">📷 Escanear QR</button>
+        </div>
+        <div class="section-title">Ventanas (${total})</div>
+        <div id="tabContent"></div>
+      `;
+      document.getElementById("btnScan").addEventListener("click", ()=> navegar(`#/scan`));
+      pintarVentanasGrid(obraId, ventanas);
+      return;
+    }
+
+    const checks = ventanas.reduce((n,v)=> n + pasosCompletados(v.estado), 0);
+    const pct = total ? Math.round((checks/(total*4))*100) : 0;
+    const cuentas = {instalada:0,sellada:0,acristalada:0,terminada:0};
+    ventanas.forEach(v=>{ ETAPAS.forEach(e=>{ if(v.estado && v.estado[e]) cuentas[e]++; }); });
+
+    $app().innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="pctbig">${pct}%</div>
+            <div class="muted">completado · ${total} ventanas</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnEliminarObra">🗑️ Eliminar obra</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
+        <div class="stat-grid">
+          ${ETAPAS.map(e=>`
+            <div class="stat ${e}">
+              <div class="n">${cuentas[e]}</div>
+              <div class="l">${ETAPA_LABEL[e]}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnScan">📷 Escanear QR</button>
+          <button class="btn btn-outline" id="btnAddVentanas">➕ Añadir ventanas</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btnPdfQr">🧾 PDF de etiquetas QR</button>
+          <button class="btn btn-secondary" id="btnPdfPendientes">📋 PDF de pendientes</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button data-tab="ventanas" class="${tab==="ventanas"?"active":""}">Ventanas</button>
+        <button data-tab="fotos" class="${tab==="fotos"?"active":""}">Fotos y notas</button>
+      </div>
+
+      <div id="tabContent"></div>
+    `;
+
+    document.getElementById("btnScan").addEventListener("click", ()=> navegar(`#/scan`));
+    document.getElementById("btnAddVentanas").addEventListener("click", ()=> abrirAddVentanas(obraId, total));
+    document.getElementById("btnPdfQr").addEventListener("click", ()=> generarPdfQr(obraId, obraData, ventanas));
+    document.getElementById("btnPdfPendientes").addEventListener("click", ()=> generarPdfPendientes(obraId, obraData, ventanas));
+    document.getElementById("btnEliminarObra").addEventListener("click", ()=> eliminarObra(obraId, obraData));
+    document.querySelectorAll(".tabs button").forEach(b=>{
+      b.addEventListener("click", ()=> navegar(`#/obra/${obraId}${b.dataset.tab==="fotos"?"/fotos":""}`));
+    });
+
+    if(tab === "fotos") pintarFotosNotas(ventanas);
+    else pintarVentanasGrid(obraId, ventanas);
+  }
+
+  function pintarVentanasGrid(obraId, ventanas){
+    const cont = document.getElementById("tabContent");
+    if(!ventanas.length){ cont.innerHTML = `<div class="empty">No hay ventanas todavía.</div>`; return; }
+    cont.innerHTML = `<div class="vgrid">${ventanas.map(v=>{
+      const et = ultimaEtapa(v.estado);
+      const nNotas = (v.notas||[]).length, nFotos = (v.fotos||[]).length;
+      return `
+        <div class="vchip ${et?("st-"+et):""}" data-id="${v.id}">
+          ${(nNotas||nFotos) ? `<div class="badges">${nNotas?`<span>📝</span>`:""}${nFotos?`<span>📷</span>`:""}</div>` : ""}
+          <div class="num">${esc(v.etiqueta)}</div>
+          <div class="et">${et ? ETAPA_LABEL[et] : "Pendiente"}</div>
+        </div>`;
+    }).join("")}</div>`;
+    cont.querySelectorAll(".vchip").forEach(el=>{
+      el.addEventListener("click", ()=> navegar(`#/ventana/${obraId}/${el.dataset.id}`));
+    });
+  }
+
+  function pintarFotosNotas(ventanas){
+    const cont = document.getElementById("tabContent");
+    const items = [];
+    ventanas.forEach(v=>{
+      (v.notas||[]).forEach(n=> items.push({tipo:"nota", ventana:v.etiqueta, ventanaId:v.id, ...n}));
+      (v.fotos||[]).forEach(f=> items.push({tipo:"foto", ventana:v.etiqueta, ventanaId:v.id, ...f}));
+    });
+    items.sort((a,b)=> new Date(b.fecha||0) - new Date(a.fecha||0));
+    if(!items.length){ cont.innerHTML = `<div class="card"><div class="empty">Todavía no hay fotos ni anotaciones.</div></div>`; return; }
+    cont.innerHTML = `<div class="card">${items.map(it=>`
+      <div class="feed-item">
+        <div class="meta">
+          <span><span class="who">${esc(it.autor||"—")}</span> · ${esc(it.ventana)}</span>
+          <span>${fechaCorta(it.fecha)}</span>
+        </div>
+        ${it.tipo==="nota" ? `<div class="txt">${esc(it.texto)}</div>` : `<img src="${esc(it.url)}" style="max-width:180px;border-radius:10px;margin-top:4px;" loading="lazy" />`}
+      </div>
+    `).join("")}</div>`;
+  }
+
+  const unsub = obraRef.onSnapshot(doc=>{
+    if(!doc.exists){ toast("Esta obra ya no existe"); navegar("#/"); return; }
+    obraData = doc.data();
+    pintar();
+  }, err=> toast("Error: " + err.message));
+  unsubscribers.push(unsub);
+
+  const unsub2 = obraRef.collection("ventanas").orderBy("numero").onSnapshot(snap=>{
+    ventanas = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    pintar();
+  }, err=> toast("Error: " + err.message));
+  unsubscribers.push(unsub2);
+}
+
+function abrirAddVentanas(obraId, totalActual){
+  if(!esAdmin()){ toast("Solo la oficina puede hacer esto"); return; }
+  openModal(`
+    <h3>Añadir más ventanas</h3>
+    <p class="muted" style="margin-bottom:14px;">Ya hay ${totalActual}. Indica cuántas quieres añadir más.</p>
+    <label class="field"><span>Ventanas a añadir</span><input type="number" id="inpMas" min="1" max="1000" /></label>
+    <button class="btn btn-primary btn-block" id="btnConfirmarMas">Añadir</button>
+  `);
+  document.getElementById("btnConfirmarMas").addEventListener("click", async ()=>{
+    const n = parseInt(document.getElementById("inpMas").value,10);
+    if(!n || n<1){ toast("Cantidad no válida"); return; }
+    closeModal();
+    try{
+      await crearVentanas(obraId, totalActual+1, totalActual+n);
+      await db.collection("obras").doc(obraId).update({ numVentanas: totalActual+n });
+      toast(`${n} ventanas añadidas`);
+    }catch(err){ toast("Error: " + err.message); }
+  });
+}
+
+async function eliminarObra(obraId, obraData){
+  if(!esAdmin()){ toast("Solo la oficina puede hacer esto"); return; }
+  if(!confirmar(`¿Eliminar la obra "${obraData.nombre}"? Se borrarán todas sus ventanas, fotos y notas. Esta acción no se puede deshacer.`)) return;
+  toast("Eliminando obra…");
+  try{
+    const obraRef = db.collection("obras").doc(obraId);
+    const vSnap = await obraRef.collection("ventanas").get();
+    let batch = db.batch(); let c=0;
+    for(const doc of vSnap.docs){
+      batch.delete(doc.ref); c++;
+      if(c % 400 === 0){ await batch.commit(); batch = db.batch(); }
+    }
+    await batch.commit();
+    await obraRef.delete();
+    toast("Obra eliminada");
+    navegar("#/");
+  }catch(err){ toast("Error eliminando: " + err.message); }
+}
+
+/* ============================================================
+   PANTALLA: DETALLE DE VENTANA
+   ============================================================ */
+function renderVentana(obraId, ventanaId){
+  setTopbar("Cargando…","",true);
+  $app().innerHTML = `<div class="empty">Cargando ventana…</div>`;
+
+  const obraRef = db.collection("obras").doc(obraId);
+  const vRef = obraRef.collection("ventanas").doc(ventanaId);
+  let obraNombre = "";
+  let ultimoV = null;
+
+  function pintar(v){
+    ultimoV = v;
+    setTopbar(`${obraNombre} · ${v.etiqueta}`, "", true);
+    const estado = v.estado || estadoVacio();
+    $app().innerHTML = `
+      <div class="card">
+        <h2 style="font-size:19px;">Ventana ${esc(v.etiqueta)}</h2>
+        <p class="muted">Marca cada etapa según avance la instalación</p>
+        <div style="margin-top:14px;">
+          ${ETAPAS.map(e=>`
+            <div class="etapa-row ${estado[e]?"checked":""}" data-e="${e}">
+              <div class="chk">${estado[e]?"✓":ETAPA_ICONO[e]}</div>
+              <div class="txt"><b>${ETAPA_LABEL[e]}</b></div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Anotaciones</div>
+        <textarea id="inpNota" placeholder="Escribe una anotación sobre esta ventana…"></textarea>
+        <button class="btn btn-primary" id="btnAddNota" style="margin-top:10px;">Añadir anotación</button>
+        <div style="margin-top:14px;">
+          ${(v.notas||[]).slice().reverse().map((n,i)=>`
+            <div class="nota-item">
+              <button class="del" data-idx="${(v.notas.length-1-i)}">✕</button>
+              <div class="meta" style="font-size:12px;color:var(--gris-600);margin-bottom:4px;">
+                <b style="color:var(--gris-800);">${esc(n.autor||"—")}</b> · ${fechaCorta(n.fecha)}
+              </div>
+              <div>${esc(n.texto)}</div>
+            </div>
+          `).join("") || `<p class="muted">Sin anotaciones todavía.</p>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Fotos</div>
+        <input type="file" id="inpFoto" accept="image/*" capture="environment" multiple style="display:none;" />
+        <button class="btn btn-secondary btn-block" id="btnFoto">📷 Añadir foto(s)</button>
+        <div class="foto-grid" id="fotoGrid">
+          ${(v.fotos||[]).map((f,i)=>`
+            <div class="foto-item">
+              <a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.url)}" loading="lazy" /></a>
+              <button class="del" data-idx="${i}">✕</button>
+            </div>
+          `).join("")}
+        </div>
+        ${!(v.fotos||[]).length ? `<p class="muted" style="margin-top:8px;">Sin fotos todavía.</p>` : ""}
+      </div>
+    `;
+
+    document.querySelectorAll(".etapa-row").forEach(row=>{
+      row.addEventListener("click", ()=> toggleEtapa(vRef, estado, row.dataset.e));
+    });
+    document.getElementById("btnAddNota").addEventListener("click", ()=> addNota(vRef));
+    document.getElementById("btnFoto").addEventListener("click", ()=> document.getElementById("inpFoto").click());
+    document.getElementById("inpFoto").addEventListener("change", (e)=> subirFotos(obraId, ventanaId, vRef, e.target.files));
+    document.querySelectorAll("#fotoGrid .del").forEach(b=>{
+      b.addEventListener("click", ()=> borrarFoto(vRef, v.fotos[parseInt(b.dataset.idx,10)]));
+    });
+    document.querySelectorAll(".nota-item .del").forEach(b=>{
+      b.addEventListener("click", ()=> borrarNota(vRef, v.notas[parseInt(b.dataset.idx,10)]));
+    });
+  }
+
+  obraRef.get().then(d=>{
+    obraNombre = d.exists ? (d.data().nombre||"Obra") : "Obra";
+    if(ultimoV) pintar(ultimoV);
+  });
+
+  const unsub = vRef.onSnapshot(doc=>{
+    if(!doc.exists){ toast("Esta ventana ya no existe"); navegar(`#/obra/${obraId}`); return; }
+    pintar(doc.data());
+  }, err=> toast("Error: " + err.message));
+  unsubscribers.push(unsub);
+}
+
+async function toggleEtapa(vRef, estadoActual, etapa){
+  await requerirNombre();
+  const idx = ETAPAS.indexOf(etapa);
+  const activar = !estadoActual[etapa];
+  const nuevo = { ...estadoActual };
+  if(activar){
+    // marcar esta y todas las anteriores
+    for(let i=0;i<=idx;i++) nuevo[ETAPAS[i]] = true;
+  } else {
+    // desmarcar esta y todas las posteriores
+    for(let i=idx;i<ETAPAS.length;i++) nuevo[ETAPAS[i]] = false;
+  }
+  try{
+    await vRef.update({ estado: nuevo, actualizadoEn: firebase.firestore.FieldValue.serverTimestamp() });
+  }catch(err){ toast("Error guardando: " + err.message); }
+}
+
+async function addNota(vRef){
+  const txt = document.getElementById("inpNota").value.trim();
+  if(!txt){ toast("Escribe algo primero"); return; }
+  const autor = await requerirNombre();
+  const btn = document.getElementById("btnAddNota");
+  btn.disabled = true;
+  try{
+    await vRef.update({
+      notas: firebase.firestore.FieldValue.arrayUnion({ texto: txt, autor, fecha: new Date().toISOString() }),
+      actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(err){ toast("Error: " + err.message); }
+  btn.disabled = false;
+}
+
+async function borrarNota(vRef, nota){
+  if(!confirmar("¿Eliminar esta anotación?")) return;
+  try{ await vRef.update({ notas: firebase.firestore.FieldValue.arrayRemove(nota) }); }
+  catch(err){ toast("Error: " + err.message); }
+}
+
+async function subirFotos(obraId, ventanaId, vRef, files){
+  if(!files || !files.length) return;
+  if(!CLOUDINARY_OK){
+    toast("Falta configurar Cloudinary para poder subir fotos (ver README.md)");
+    document.getElementById("inpFoto").value = "";
+    return;
+  }
+  const autor = await requerirNombre();
+  toast(`Subiendo ${files.length} foto(s)…`);
+  for(const file of files){
+    try{
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
+      const resp = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, {
+        method: "POST", body: fd
+      });
+      const data = await resp.json();
+      if(!resp.ok || !data.secure_url){
+        throw new Error(data?.error?.message || "Fallo al subir la imagen");
+      }
+      await vRef.update({
+        fotos: firebase.firestore.FieldValue.arrayUnion({
+          url: data.secure_url, publicId: data.public_id, autor, fecha: new Date().toISOString()
+        }),
+        actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }catch(err){ toast("Error subiendo foto: " + err.message); }
+  }
+  toast("Fotos subidas");
+  document.getElementById("inpFoto").value = "";
+}
+
+async function borrarFoto(vRef, foto){
+  if(!confirmar("¿Quitar esta foto de la ventana? Dejará de verse en la app.")) return;
+  try{
+    await vRef.update({ fotos: firebase.firestore.FieldValue.arrayRemove(foto) });
+  }catch(err){ toast("Error: " + err.message); }
+}
+
+/* ============================================================
+   ESCÁNER DE QR
+   ============================================================ */
+let html5QrInstance = null;
+
+function renderScanner(){
+  $app().innerHTML = `
+    <div class="card">
+      <div id="reader"></div>
+      <p class="muted center" style="margin-top:12px;">Apunta la cámara al código QR pegado en la ventana.</p>
+      <button class="link-btn" id="btnManual" style="display:block;margin:8px auto 0;">¿No puedes escanear? Elige la obra manualmente</button>
+    </div>
+  `;
+  document.getElementById("btnManual").addEventListener("click", ()=> navegar("#/"));
+
+  html5QrInstance = new Html5Qrcode("reader");
+  const config = { fps: 10, qrbox: { width: 240, height: 240 } };
+
+  html5QrInstance.start(
+    { facingMode: "environment" },
+    config,
+    (decodedText)=>{
+      const ruta = extraerRutaVentana(decodedText);
+      if(!ruta){ toast("QR no reconocido"); return; }
+      pararScanner();
+      navegar(`#/ventana/${ruta.obraId}/${ruta.ventanaId}`);
+    },
+    ()=>{ /* fallo de lectura de frame individual: ignorar */ }
+  ).catch((err)=>{
+    document.getElementById("reader").innerHTML =
+      `<div class="empty" style="color:#fff;">No se pudo acceder a la cámara.<br/>Comprueba los permisos del navegador.<br/><small>${esc(String(err))}</small></div>`;
+  });
+}
+
+function pararScanner(){
+  if(html5QrInstance){
+    html5QrInstance.stop().catch(()=>{}).finally(()=>{
+      try{ html5QrInstance.clear(); }catch(e){}
+      html5QrInstance = null;
+    });
+  }
+}
+
+function extraerRutaVentana(texto){
+  // Acepta la URL completa generada por la app, o solo el fragmento #/ventana/OBRA/VENTANA
+  const m = String(texto).match(/#\/ventana\/([^\/\s]+)\/([^\/\s?#]+)/);
+  if(!m) return null;
+  return { obraId: m[1], ventanaId: m[2] };
+}
+
+// Detener la cámara al salir de la pantalla de escaneo o cambiar de ruta
+window.addEventListener("hashchange", ()=>{ pararScanner(); });
+
+/* ============================================================
+   GENERACIÓN DE QR (offscreen) Y PDFs
+   ============================================================ */
+function urlVentana(obraId, ventanaId){
+  return `${location.origin}${location.pathname}#/ventana/${obraId}/${ventanaId}`;
+}
+
+function generarQrDataUrl(texto, size){
+  qrHidden.innerHTML = "";
+  new QRCode(qrHidden, { text: texto, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+  const canvas = qrHidden.querySelector("canvas");
+  return canvas ? canvas.toDataURL("image/png") : null;
+}
+
+async function generarPdfQr(obraId, obraData, ventanas){
+  if(!esAdmin()){ toast("Solo la oficina puede hacer esto"); return; }
+  if(!ventanas.length){ toast("Esta obra no tiene ventanas"); return; }
+  toast("Generando PDF de etiquetas…");
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const margen = 12, cols = 3, rows = 4, celda = 62, qrSize = 46;
+  const anchoUtil = 210 - margen*2;
+  const gapX = (anchoUtil - cols*qrSize) / (cols-1 || 1);
+  let col = 0, row = 0;
+
+  for(let i=0;i<ventanas.length;i++){
+    const v = ventanas[i];
+    if(row === rows){ doc.addPage(); row = 0; col = 0; }
+    const x = margen + col*(qrSize+gapX);
+    const y = margen + row*celda;
+    const dataUrl = generarQrDataUrl(urlVentana(obraId, v.id), 300);
+    if(dataUrl){ doc.addImage(dataUrl, "PNG", x, y, qrSize, qrSize); }
+    doc.setDrawColor(210); doc.rect(x-1, y-1, qrSize+2, qrSize+2);
+    doc.setFontSize(11); doc.setTextColor(20);
+    doc.text(String(v.etiqueta), x + qrSize/2, y + qrSize + 6, { align: "center" });
+    doc.setFontSize(8); doc.setTextColor(120);
+    doc.text(String(obraData.nombre||"").slice(0,26), x + qrSize/2, y + qrSize + 10.5, { align: "center" });
+
+    col++;
+    if(col === cols){ col = 0; row++; }
+    if(i % 15 === 0) await new Promise(r=> setTimeout(r, 0)); // ceder el hilo de UI
+  }
+  doc.save(`QR_${slug(obraData.nombre)}.pdf`);
+  toast("PDF de etiquetas generado");
+}
+
+async function generarPdfPendientes(obraId, obraData, ventanas){
+  if(!esAdmin()){ toast("Solo la oficina puede hacer esto"); return; }
+  if(!ventanas.length){ toast("Esta obra no tiene ventanas"); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const margen = 15;
+  let y = margen;
+
+  doc.setFontSize(16); doc.setTextColor(20);
+  doc.text(`Pendientes — ${obraData.nombre||""}`, margen, y); y += 6;
+  doc.setFontSize(10); doc.setTextColor(120);
+  doc.text(`${obraData.direccion||""}`, margen, y); y += 5;
+  doc.text(`Generado: ${new Date().toLocaleString("es-ES")}`, margen, y); y += 10;
+
+  const pendientes = ventanas.filter(v => pasosCompletados(v.estado) < 4);
+  const total = ventanas.length, terminadas = total - pendientes.length;
+
+  doc.setFontSize(11); doc.setTextColor(20);
+  doc.text(`${terminadas} de ${total} ventanas terminadas · ${pendientes.length} pendientes`, margen, y);
+  y += 8;
+  doc.setDrawColor(200); doc.line(margen, y, 210-margen, y); y += 6;
+
+  if(!pendientes.length){
+    doc.setFontSize(12); doc.text("¡No quedan ventanas pendientes! 🎉", margen, y);
+  } else {
+    doc.setFontSize(10.5);
+    for(const v of pendientes){
+      const faltan = ETAPAS.filter(e => !(v.estado && v.estado[e]));
+      const linea = `${v.etiqueta}  —  Falta: ${faltan.map(e=>ETAPA_LABEL[e]).join(", ")}`;
+      if(y > 280){ doc.addPage(); y = margen; }
+      doc.setTextColor(20);
+      doc.text(linea, margen, y);
+      y += 6.5;
+    }
+  }
+  doc.save(`Pendientes_${slug(obraData.nombre)}_${new Date().toISOString().slice(0,10)}.pdf`);
+  toast("PDF de pendientes generado");
+}
+
+/* ============================================================
+   INICIALIZACIÓN
+   ============================================================ */
+function init(){
+  qrHidden = document.createElement("div");
+  qrHidden.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;";
+  document.body.appendChild(qrHidden);
+
+  if(!CONFIG_OK){
+    window.addEventListener("hashchange", route);
+    route();
+    return;
+  }
+
+  app = firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  auth = firebase.auth();
+
+  auth.onAuthStateChanged((user)=>{
+    if(user){
+      currentUid = user.uid;
+      window.addEventListener("hashchange", route);
+      route();
+    } else {
+      auth.signInAnonymously().catch((err)=>{
+        $app().innerHTML = `<div class="setup-banner"><b>⚠️ No se pudo iniciar sesión</b><br/><br/>
+          ${esc(err.message)}<br/><br/>
+          Comprueba que en tu proyecto Firebase has activado el método de inicio de sesión "Anónimo"
+          en Authentication → Sign-in method. Más detalles en README.md.</div>`;
+      });
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
