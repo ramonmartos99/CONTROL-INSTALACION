@@ -235,12 +235,6 @@
    Sustituye estos valores por los de tu propio proyecto Firebase
    (gratuito). Instrucciones completas en README.md
    ============================================================ */
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyBQxevfD-NAceIKwx9Buun_KQchx5iHALg",
   authDomain: "control-instalacion-76d43.firebaseapp.com",
@@ -249,10 +243,6 @@ const firebaseConfig = {
   messagingSenderId: "779971692665",
   appId: "1:779971692665:web:28edad86fda43d2fe9aca8"
 };
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-
 
 const CONFIG_OK = !Object.values(firebaseConfig).some(v => String(v).startsWith("TU_"));
 
